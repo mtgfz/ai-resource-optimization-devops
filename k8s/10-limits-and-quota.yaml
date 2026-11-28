@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: container-defaults
+  namespace: resource-demo
+spec:
+  limits:
+    - type: Container
+      default:            # limite appliquée si le conteneur n'en déclare pas
+        cpu: "500m"
+        memory: "256Mi"
+      defaultRequest:     # request appliquée si le conteneur n'en déclare pas
+        cpu: "100m"
+        memory: "64Mi"
+      min:
+        cpu: "50m"
+        memory: "32Mi"
+      max:
+        cpu: "1"
+        memory: "1Gi"
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: namespace-quota
+  namespace: resource-demo
+spec:
+  hard:
+    pods: "4"
+    requests.cpu: "1"
+    requests.memory: "1Gi"
+    limits.cpu: "2"
+    limits.memory: "1Gi"
