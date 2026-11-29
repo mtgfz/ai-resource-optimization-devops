@@ -185,7 +185,7 @@
       "id": 7,
       "type": "timeseries",
       "title": "CPU throttling (% of periods)",
-      "description": "Share of 100 ms scheduler periods in which demo-app used up its CPU quota and was paused until the next period. Rising throttling means the CPU limit is too tight and slows requests down. No data = the container did not ask for CPU.",
+      "description": "Share of 100 ms scheduler periods in which demo-app used up its CPU quota and was paused until the next period. Rising throttling means the CPU limit is too tight and slows requests down. At rest the ratio is computed over very few active periods, so small values there are noise.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
