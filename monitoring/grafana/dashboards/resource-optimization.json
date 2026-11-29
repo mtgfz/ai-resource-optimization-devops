@@ -224,7 +224,8 @@
     {
       "id": 3,
       "type": "timeseries",
-      "title": "p95 latency",
+      "title": "p95 latency (ms)",
+      "description": "95% of requests were answered faster than this value, measured inside the app (histogram estimate, 30s window). Overall = /light + /heavy; the Docker healthcheck (/health) is excluded. No line = no user traffic.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -237,9 +238,34 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "s"
+          "unit": "ms",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "fillOpacity": 0
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Overall" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } },
+              { "id": "custom.lineWidth", "value": 2 }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "/light" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "green" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "/heavy" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "orange" } }
+            ]
+          }
+        ]
       },
       "targets": [
         {
@@ -248,8 +274,17 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(app_request_duration_seconds_bucket[30s])))",
-          "legendFormat": "{{name}}"
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(app_request_duration_seconds_bucket{route=~\"/light|/heavy\"}[30s])))",
+          "legendFormat": "Overall"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le, route) (rate(app_request_duration_seconds_bucket{route=~\"/light|/heavy\"}[30s])))",
+          "legendFormat": "{{route}}"
         }
       ]
     },
@@ -257,6 +292,7 @@
       "id": 4,
       "type": "timeseries",
       "title": "Throughput (req/s)",
+      "description": "Requests per second handled by the app (/light + /heavy, 30s window). The Docker healthcheck (/health) is excluded.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -269,7 +305,13 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "reqps"
+          "unit": "reqps",
+          "decimals": 1,
+          "min": 0,
+          "color": { "mode": "fixed", "fixedColor": "blue" },
+          "custom": {
+            "fillOpacity": 10
+          }
         },
         "overrides": []
       },
@@ -280,8 +322,8 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(app_requests_total[30s]))",
-          "legendFormat": "{{name}}"
+          "expr": "sum(rate(app_requests_total{route=~\"/light|/heavy\"}[30s]))",
+          "legendFormat": "Total"
         }
       ]
     },
