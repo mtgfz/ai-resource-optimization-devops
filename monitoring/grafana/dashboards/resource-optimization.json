@@ -12,7 +12,8 @@
     {
       "id": 1,
       "type": "timeseries",
-      "title": "CPU usage (cores)",
+      "title": "CPU usage vs limit (cores)",
+      "description": "Usage: CPU cores used by demo-app (30s rate). Limit: cores allowed by Docker (cpu quota / cpu period). The gap between the two lines is reserved but unused CPU.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -25,9 +26,29 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "suffix: cores",
+          "decimals": 2,
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Usage" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Limit" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } },
+              { "id": "custom.fillOpacity", "value": 0 }
+            ]
+          }
+        ]
       },
       "targets": [
         {
@@ -36,15 +57,25 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "rate(container_cpu_usage_seconds_total{name=\"demo-app\"}[30s])",
-          "legendFormat": "{{name}}"
+          "expr": "sum(rate(container_cpu_usage_seconds_total{name=\"demo-app\"}[30s]))",
+          "legendFormat": "Usage"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(container_spec_cpu_quota{name=\"demo-app\"} / container_spec_cpu_period{name=\"demo-app\"})",
+          "legendFormat": "Limit"
         }
       ]
     },
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Memory working set",
+      "title": "Memory working set vs limit (MiB)",
+      "description": "Usage: memory demo-app actively uses (working set, what the OOM killer compares to the limit). Limit: Docker mem_limit. The gap between the two lines is reserved but unused memory.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -57,9 +88,29 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "bytes"
+          "unit": "bytes",
+          "decimals": 0,
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Usage" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "blue" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Limit" },
+            "properties": [
+              { "id": "color", "value": { "mode": "fixed", "fixedColor": "red" } },
+              { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } },
+              { "id": "custom.fillOpacity", "value": 0 }
+            ]
+          }
+        ]
       },
       "targets": [
         {
@@ -68,8 +119,17 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "container_memory_working_set_bytes{name=\"demo-app\"}",
-          "legendFormat": "{{name}}"
+          "expr": "sum(container_memory_working_set_bytes{name=\"demo-app\"})",
+          "legendFormat": "Usage"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(container_spec_memory_limit_bytes{name=\"demo-app\"})",
+          "legendFormat": "Limit"
         }
       ]
     },
