@@ -2,6 +2,10 @@ global:
   scrape_interval: 5s
 scrape_configs:
   - job_name: cadvisor
+    # cAdvisor exports its own sample timestamps; with them Prometheus never marks
+    # a removed container's series as stale and keeps returning it for 5 minutes
+    # after `docker compose up --force-recreate`. Using scrape time fixes that.
+    honor_timestamps: false
     static_configs:
       - targets: ["cadvisor:8080"]
   - job_name: app
