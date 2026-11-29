@@ -134,6 +134,94 @@
       ]
     },
     {
+      "id": 6,
+      "type": "timeseries",
+      "title": "CPU usage (% of limit)",
+      "description": "CPU used by demo-app divided by its CPU limit. Low values = over-provisioned CPU. The red dashed line at 90% matches the high-CPU alert threshold.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "min": 0,
+          "max": 100,
+          "color": { "mode": "fixed", "fixedColor": "blue" },
+          "custom": {
+            "fillOpacity": 10,
+            "thresholdsStyle": { "mode": "dashed" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "transparent", "value": null },
+              { "color": "red", "value": 90 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "100 * sum(rate(container_cpu_usage_seconds_total{name=\"demo-app\"}[30s])) / sum(container_spec_cpu_quota{name=\"demo-app\"} / container_spec_cpu_period{name=\"demo-app\"})",
+          "legendFormat": "CPU % of limit"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "CPU throttling (% of periods)",
+      "description": "Share of 100 ms scheduler periods in which demo-app used up its CPU quota and was paused until the next period. Rising throttling means the CPU limit is too tight and slows requests down. No data = the container did not ask for CPU.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "min": 0,
+          "max": 1,
+          "color": { "mode": "fixed", "fixedColor": "orange" },
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(container_cpu_cfs_throttled_periods_total{name=\"demo-app\"}[30s])) / sum(rate(container_cpu_cfs_periods_total{name=\"demo-app\"}[30s]))",
+          "legendFormat": "Throttled periods"
+        }
+      ]
+    },
+    {
       "id": 3,
       "type": "timeseries",
       "title": "p95 latency",
@@ -145,7 +233,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 8
+        "y": 16
       },
       "fieldConfig": {
         "defaults": {
@@ -177,7 +265,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 8
+        "y": 16
       },
       "fieldConfig": {
         "defaults": {
@@ -209,7 +297,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 16
+        "y": 24
       },
       "fieldConfig": {
         "defaults": {
