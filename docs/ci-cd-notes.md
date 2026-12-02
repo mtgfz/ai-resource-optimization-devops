@@ -40,3 +40,4 @@ flowchart LR
 - Deployment duration is measured with `docker compose up --wait`, which waits for health checks.
 - The performance gate protects against regressions, not a full benchmark (that is C and D's experiments).
 Demo change for the video recording.
+Demo change for the video recording.
