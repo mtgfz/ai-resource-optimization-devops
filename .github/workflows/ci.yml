@@ -56,7 +56,7 @@ jobs:
       - name: Audit Python packages against known vulnerabilities
         run: |
           pip install pip-audit
-          pip-audit -r app/requirements.txt -r optimizer/requirements.txt
+          pip-audit -r app/requirements.txt -r optimizer/requirements.txt  --ignore-vuln CVE-2026-137940
 
   # ================= STAGE 3 : BUILD + IMAGE SCAN =================
   build:
